@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo de Palavras</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .input-screen h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .word-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .word-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .word-input-group span {
+            color: #667eea;
+            font-weight: bold;
+            min-width: 30px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .add-word-btn {
+            background: #48bb78;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .add-word-btn:hover {
+            background: #38a169;
+        }
+
+        .play-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 auto;
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        .play-btn:hover {
+            background: #5568d3;
+            transform: scale(1.05);
+        }
+
+        .play-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: scale(1);
+        }
+
+        .countdown-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .countdown-number {
+            font-size: 120px;
+            color: #667eea;
+            font-weight: bold;
+            animation: pulse 1s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .game-screen {
+            display: none;
+            text-align: center;
+            position: relative;
+            min-height: 400px;
+        }
+
+        .word-display {
+            font-size: 60px;
+            color: #667eea;
+            font-weight: bold;
+            margin: 60px 0;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .timer-container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 40px auto;
+        }
+
+        .timer-circle {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .timer-circle circle {
+            fill: none;
+            stroke: #e0e0e0;
+            stroke-width: 8;
+        }
+
+        .timer-circle .progress {
+            stroke: #4299e1;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s linear;
+        }
+
+        .timer-number {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 32px;
+            color: white;
+            font-weight: bold;
+            background: #4299e1;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .control-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 32px;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .correct-btn {
+            background: #48bb78;
+            color: white;
+        }
+
+        .skip-btn {
+            background: #f6ad55;
+            color: white;
+        }
+
+        .game-over-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .game-over-screen h2 {
+            color: #667eea;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .stats {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .stats p {
+            font-size: 18px;
+            margin: 10px 0;
+            color: #4a5568;
+        }
+
+        .restart-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .restart-btn:hover {
+            background: #5568d3;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Tela de Input -->
+        <div class="input-screen" id="inputScreen">
+            <h1>🎮 Jogo de Palavras</h1>
+            <div class="word-inputs" id="wordInputs">
+                <div class="word-input-group">
+                    <span>1.</span>
+                    <input type="text" placeholder="Digite uma palavra" maxlength="20">
+                </div>
+                <div class="word-input-group">
+                    <span>2.</span>
+                    <input type="text" placeholder="Digite uma palavra" maxlength="20">
+                </div>
+                <div class="word-input-group">
+                    <span>3.</span>
+                    <input type="text" placeholder="Digite uma palavra" maxlength="20">
+                </div>
+                <div class="word-input-group">
+                    <span>4.</span>
+                    <input type="text" placeholder="Digite uma palavra" maxlength="20">
+                </div>
+                <div class="word-input-group">
+                    <span>5.</span>
+                    <input type="text" placeholder="Digite uma palavra" maxlength="20">
+                </div>
+            </div>
+            <button class="add-word-btn" id="addWordBtn">➕ Adicionar Palavra</button>
+            <button class="play-btn" id="playBtn" disabled>
+                ▶️ PLAY
+            </button>
+        </div>
+
+        <!-- Tela de Contagem -->
+        <div class="countdown-screen" id="countdownScreen">
+            <div class="countdown-number" id="countdownNumber">5</div>
+        </div>
+
+        <!-- Tela do Jogo -->
+        <div class="game-screen" id="gameScreen">
+            <div class="word-display" id="wordDisplay">PALAVRA</div>
+            
+            <div class="timer-container">
+                <svg class="timer-circle" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="45"></circle>
+                    <circle class="progress" cx="50" cy="50" r="45" id="timerProgress"></circle>
+                </svg>
+                <div class="timer-number" id="timerNumber">30</div>
+            </div>
+
+            <div class="controls">
+                <button class="control-btn correct-btn" id="correctBtn">✓</button>
+                <button class="control-btn skip-btn" id="skipBtn">→</button>
+            </div>
+        </div>
+
+        <!-- Tela de Fim de Jogo -->
+        <div class="game-over-screen" id="gameOverScreen">
+            <h2>🎉 Fim de Jogo!</h2>
+            <div class="stats">
+                <p>✓ Palavras corretas: <strong id="correctCount">0</strong></p>
+                <p>→ Palavras puladas: <strong id="skipCount">0</strong></p>
+                <p>📝 Total de palavras: <strong id="totalWords">0</strong></p>
+            </div>
+            <button class="restart-btn" id="restartBtn">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        let words = [];
+        let currentWords = [];
+        let currentWordIndex = 0;
+        let timeLeft = 30;
+        let gameTimer;
+        let correctWords = 0;
+        let skippedWords = 0;
+
+        const inputScreen = document.getElementById('inputScreen');
+        const countdownScreen = document.getElementById('countdownScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const playBtn = document.getElementById('playBtn');
+        const addWordBtn = document.getElementById('addWordBtn');
+        const wordInputs = document.getElementById('wordInputs');
+
+        // Verificar se há pelo menos 5 palavras válidas
+        function checkPlayButton() {
+            const inputs = document.querySelectorAll('.word-input-group input');
+            const validWords = Array.from(inputs).filter(input => input.value.trim() !== '').length;
+            playBtn.disabled = validWords < 5;
+        }
+
+        // Adicionar listeners aos inputs iniciais
+        document.querySelectorAll('.word-input-group input').forEach(input => {
+            input.addEventListener('input', checkPlayButton);
+        });
+
+        // Adicionar nova palavra
+        addWordBtn.addEventListener('click', () => {
+            const currentInputs = document.querySelectorAll('.word-input-group').length;
+            if (currentInputs < 10) {
+                const newGroup = document.createElement('div');
+                newGroup.className = 'word-input-group';
+                newGroup.innerHTML = `
+                    <span>${currentInputs + 1}.</span>
+                    <input type="text" placeholder="Digite uma palavra" maxlength="20">
+                `;
+                wordInputs.appendChild(newGroup);
+                newGroup.querySelector('input').addEventListener('input', checkPlayButton);
+                if (currentInputs + 1 === 10) {
+                    addWordBtn.style.display = 'none';
+                }
+            }
+        });
+
+        // Iniciar jogo
+        playBtn.addEventListener('click', () => {
+            const inputs = document.querySelectorAll('.word-input-group input');
+            words = Array.from(inputs)
+                .map(input => input.value.trim().toUpperCase())
+                .filter(word => word !== '');
+            
+            if (words.length >= 5) {
+                currentWords = [...words];
+                startCountdown();
+            }
+        });
+
+        // Contagem regressiva
+        function startCountdown() {
+            inputScreen.style.display = 'none';
+            countdownScreen.style.display = 'block';
+            
+            let count = 5;
+            const countdownNumber = document.getElementById('countdownNumber');
+            
+            const countdownInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdownNumber.textContent = count;
+                    countdownNumber.style.animation = 'none';
+                    setTimeout(() => {
+                        countdownNumber.style.animation = 'pulse 1s ease-in-out';
+                    }, 10);
+                } else {
+                    clearInterval(countdownInterval);
+                    startGame();
+                }
+            }, 1000);
+        }
+
+        // Iniciar jogo
+        function startGame() {
+            countdownScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+            correctWords = 0;
+            skippedWords = 0;
+            timeLeft = 30;
+            currentWordIndex = 0;
+            
+            showNextWord();
+            startTimer();
+        }
+
+        // Mostrar próxima palavra
+        function showNextWord() {
+            if (currentWords.length === 0) {
+                endGame();
+                return;
+            }
+            
+            currentWordIndex = Math.floor(Math.random() * currentWords.length);
+            document.getElementById('wordDisplay').textContent = currentWords[currentWordIndex];
+        }
+
+        // Timer
+        function startTimer() {
+            const timerNumber = document.getElementById('timerNumber');
+            const timerProgress = document.getElementById('timerProgress');
+            const circumference = 2 * Math.PI * 45;
+            
+            timerProgress.style.strokeDasharray = circumference;
+            timerProgress.style.strokeDashoffset = 0;
+            
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                timerNumber.textContent = timeLeft;
+                
+                const offset = circumference - (timeLeft / 30) * circumference;
+                timerProgress.style.strokeDashoffset = offset;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(gameTimer);
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        // Botão Correto
+        document.getElementById('correctBtn').addEventListener('click', () => {
+            correctWords++;
+            currentWords.splice(currentWordIndex, 1);
+            showNextWord();
+        });
+
+        // Botão Pular
+        document.getElementById('skipBtn').addEventListener('click', () => {
+            skippedWords++;
+            showNextWord();
+        });
+
+        // Fim de jogo
+        function endGame() {
+            clearInterval(gameTimer);
+            gameScreen.style.display = 'none';
+            gameOverScreen.style.display = 'block';
+            
+            document.getElementById('correctCount').textContent = correctWords;
+            document.getElementById('skipCount').textContent = skippedWords;
+            document.getElementById('totalWords').textContent = words.length;
+        }
+
+        // Reiniciar
+        document.getElementById('restartBtn').addEventListener('click', () => {
+            gameOverScreen.style.display = 'none';
+            inputScreen.style.display = 'block';
+            
+            // Limpar inputs
+            document.querySelectorAll('.word-input-group input').forEach(input => {
+                input.value = '';
+            });
+            
+            // Resetar para 5 inputs
+            const allGroups = document.querySelectorAll('.word-input-group');
+            for (let i = 5; i < allGroups.length; i++) {
+                allGroups[i].remove();
+            }
+            
+            addWordBtn.style.display = 'block';
+            playBtn.disabled = true;
+        });
+    </script>
+</body>
+</html>
